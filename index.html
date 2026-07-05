@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSP23 — Escala Operacional SUZANO v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#0d0f14;--surface:#161a22;--surface2:#1e2330;--border:#2a3042;
+  --accent:#FFE600;--accent2:#ff6b2b;--text:#e8eaf0;--text-muted:#6b7280;
+  --text-dim:#9ca3af;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;
+  --sa:#3b82f6;--sb:#22c55e;--sc:#f59e0b;--sd:#a855f7;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:2px solid var(--accent);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px;}
+.hdr-logo{display:flex;align-items:center;gap:10px;}
+.hdr-badge{background:var(--accent);color:#000;font-weight:900;font-size:12px;padding:3px 8px;letter-spacing:2px;}
+.hdr-title{font-size:14px;font-weight:700;}
+.hdr-sub{font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;}
+.tab-bar{display:flex;gap:3px;flex-wrap:wrap;}
+.tab-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:6px 12px;font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;font-weight:500;}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.tab-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+/* SYNC STATUS */
+.sync-bar{background:var(--surface2);border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px;font-size:11px;color:var(--text-muted);}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#555;flex-shrink:0;}
+.sync-dot.ok{background:var(--green);}
+.sync-dot.saving{background:var(--accent);animation:pulse .8s infinite;}
+.sync-dot.err{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* LAYOUT */
+.main{max-width:1700px;margin:0 auto;padding:20px;}
+.page{display:none;}.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);padding:18px;margin-bottom:16px;}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px;}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.fg input,.fg select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 10px;font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border .15s;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);}
+.check-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;}
+.check-item{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);padding:5px 8px;cursor:pointer;transition:all .12s;font-size:11px;font-weight:500;user-select:none;}
+.check-item input{width:auto;display:none;}
+.check-item.checked{border-color:var(--accent);color:var(--accent);background:rgba(255,230,0,.08);}
+.check-item .dot{width:7px;height:7px;border:2px solid currentColor;border-radius:50%;flex-shrink:0;}
+.check-item.checked .dot{background:var(--accent);border-color:var(--accent);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;border:none;cursor:pointer;letter-spacing:.5px;transition:all .15s;}
+.btn-primary{background:var(--accent);color:#000;}.btn-primary:hover{background:#ffe933;}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);}.btn-danger:hover{background:rgba(239,68,68,.1);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);}.btn-ghost:hover{border-color:var(--text-dim);color:var(--text);}
+.btn-success{background:var(--green);color:#000;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-big{padding:12px 28px;font-size:14px;}
+
+/* TABLE */
+.collab-table{width:100%;border-collapse:collapse;font-size:12px;}
+.collab-table th{background:var(--surface2);color:var(--text-muted);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.collab-table td{padding:8px 10px;border-bottom:1px solid rgba(42,48,66,.6);vertical-align:middle;}
+.collab-table tr:hover td{background:rgba(255,230,0,.03);}
+.sbadge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:11px;font-weight:900;border:2px solid;}
+.sA{color:var(--sa);border-color:var(--sa);}.sB{color:var(--sb);border-color:var(--sb);}
+.sC{color:var(--sc);border-color:var(--sc);}.sD{color:var(--sd);border-color:var(--sd);}
+.skill-tag{display:inline-block;background:rgba(255,230,0,.1);border:1px solid rgba(255,230,0,.2);color:var(--accent);font-size:9px;font-weight:600;padding:2px 5px;margin:1px;letter-spacing:.5px;}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}
+.stat-box{background:var(--surface);border:1px solid var(--border);padding:12px;text-align:center;}
+.stat-num{font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent);line-height:1;}
+.stat-lbl{font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* GEN CONTROLS */
+.gen-controls{display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap;}
+
+/* ESCALA LIST OUTPUT */
+.escala-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:20px;}
+.area-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);overflow:hidden;}
+.area-card-hdr{background:var(--surface2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.area-card-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+.area-card-cnt{font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;}
+.area-card-body{padding:10px 14px;}
+.pos-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(42,48,66,.5);}
+.pos-row:last-child{border-bottom:none;}
+.pos-lbl{font-size:9px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;min-width:80px;}
+.pos-name{font-size:12px;font-weight:600;flex:1;text-align:right;}
+.pos-name.empty{color:var(--red);font-style:italic;font-weight:400;font-size:11px;}
+
+.alert{padding:10px 14px;font-size:12px;margin-bottom:14px;border-left:3px solid;}
+.alert-warn{background:rgba(245,158,11,.1);border-color:var(--accent2);color:#fbbf24;}
+.alert-info{background:rgba(59,130,246,.1);border-color:var(--blue);color:#93c5fd;}
+.alert-success{background:rgba(34,197,94,.1);border-color:var(--green);color:#86efac;}
+
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-muted);}
+.empty-state .icon{font-size:44px;margin-bottom:10px;opacity:.4;}
+
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.filter-bar input{flex:1;min-width:180px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-size:12px;font-family:'Inter',sans-serif;outline:none;}
+.filter-bar input:focus{border-color:var(--accent);}
+
+.area-list-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;}
+.area-list-item:hover{background:rgba(255,230,0,.03);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);width:90%;max-width:580px;max-height:88vh;overflow-y:auto;padding:22px;}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:18px;color:var(--accent);}
+.modal-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;}
+
+/* ═══════════════════════════════════════════
+   ESCALA VISUAL — LAYOUT FIEL AO PDF
+═══════════════════════════════════════════ */
+.ev-wrap{background:#e8e8e8;padding:16px;overflow-x:auto;border-radius:3px;}
+.ev-page{min-width:1100px;background:#fff;border:1px solid #bbb;font-family:'Inter',sans-serif;font-size:11px;color:#111;}
+
+/* Header da escala visual */
+.ev-header{background:#1a1a2e;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.ev-header-left{display:flex;align-items:center;gap:12px;}
+.ev-date-badge{background:var(--accent);color:#000;font-weight:900;font-size:13px;padding:4px 10px;letter-spacing:1px;}
+.ev-op-title{font-size:16px;font-weight:900;letter-spacing:2px;color:var(--accent);}
+.ev-op-sub{font-size:11px;color:#aaa;}
+
+/* Grid principal da escala visual */
+.ev-body{display:grid;grid-template-columns:200px 1fr 200px;gap:0;border-top:1px solid #ccc;}
+
+/* Colunas laterais */
+.ev-col-left,.ev-col-right{border-right:2px solid #ccc;padding:0;}
+.ev-col-right{border-right:none;border-left:2px solid #ccc;}
+
+/* Centro: Sorting + Ruas */
+.ev-col-center{display:grid;grid-template-columns:160px 60px 160px;border-left:none;}
+
+/* Seção header */
+.ev-sec-hdr{background:#222;color:var(--accent);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 8px;text-align:center;border-bottom:1px solid #444;}
+
+/* Slot de pessoa */
+.ev-slot{border-bottom:1px solid #ddd;padding:4px 7px;min-height:32px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;transition:background .1s;position:relative;}
+.ev-slot:hover{background:#fffde7;}
+.ev-slot-role{font-size:8px;font-weight:700;color:#888;letter-spacing:1px;text-transform:uppercase;line-height:1;}
+.ev-slot-name{font-size:12px;font-weight:700;color:#111;line-height:1.3;margin-top:2px;}
+.ev-slot-name.empty{color:#c0392b;font-style:italic;font-weight:400;font-size:11px;}
+.ev-slot-sub{font-size:9px;color:#777;font-style:italic;}
+.ev-slot-edit{position:absolute;right:4px;top:4px;font-size:9px;opacity:0;transition:opacity .1s;background:none;border:none;cursor:pointer;color:#1a56db;}
+.ev-slot:hover .ev-slot-edit{opacity:1;}
+.ev-slot.highlighted{background:#e3f2fd;}
+
+/* Rua central (verde) */
+.ev-street{background:#2e7d32;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:14px;border-bottom:1px solid #1b5e20;min-height:64px;line-height:1.2;}
+.ev-street-label{font-size:8px;font-weight:700;letter-spacing:1px;color:#a5d6a7;text-transform:uppercase;margin-bottom:2px;}
+
+/* Sub-colunas sorting */
+.ev-sort-hdr{background:#1b5e20;color:#a5d6a7;font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 6px;text-align:center;border-bottom:1px solid #2e7d32;}
+
+/* Bloco de seção */
+.ev-section{border-bottom:2px solid #bbb;}
+.ev-section-title{background:#333;color:#ffe600;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 8px;border-bottom:1px solid #555;}
+
+/* Grid multi-coluna */
+.ev-grid-2{display:grid;grid-template-columns:1fr 1fr;}
+.ev-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;}
+.ev-grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;}
+
+/* Totais */
+.ev-totals{background:#f9f9f9;border-top:2px solid #bbb;padding:10px 14px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;}
+.ev-tot-item{display:flex;align-items:center;gap:6px;}
+.ev-tot-num{font-size:20px;font-weight:900;font-family:'JetBrains Mono',monospace;color:#222;}
+.ev-tot-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#666;}
+.ev-tot-hc{background:#222;color:#ffe600;font-size:22px;font-weight:900;padding:6px 14px;font-family:'JetBrains Mono',monospace;}
+
+/* Responsável badge */
+.ev-resp{background:#e8f5e9;border:1px solid #4CAF50;}
+.ev-resp .ev-slot-role{color:#2e7d32;}
+
+/* PRESENÇA */
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:14px;}
+.pres-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--green);padding:10px 12px;display:flex;flex-direction:column;gap:5px;transition:border-color .15s;}
+.pres-card.absent{border-left-color:var(--red);}
+.pres-card.folga{border-left-color:var(--purple);}
+.pres-card.atestado{border-left-color:var(--blue);}
+.pres-card-name{font-size:13px;font-weight:700;}
+.pres-card-meta{font-size:10px;color:var(--text-muted);}
+.pres-pills{display:flex;gap:5px;flex-wrap:wrap;}
+.spill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;font-size:10px;font-weight:600;border:1.5px solid transparent;border-radius:2px;cursor:pointer;transition:all .1s;user-select:none;}
+.spill.present{border-color:var(--green);color:var(--green);}
+.spill.absent{border-color:var(--red);color:var(--red);}
+.spill.folga{border-color:var(--purple);color:var(--purple);}
+.spill.atestado{border-color:var(--blue);color:var(--blue);}
+.spill.active.present{background:var(--green);color:#000;}
+.spill.active.absent{background:var(--red);color:#fff;}
+.spill.active.folga{background:var(--purple);color:#fff;}
+.spill.active.atestado{background:var(--blue);color:#fff;}
+.reason-inp{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 7px;font-size:11px;font-family:'Inter',sans-serif;outline:none;display:none;margin-top:2px;}
+.reason-inp.show{display:block;}
+.reason-inp:focus{border-color:var(--accent);}
+.pres-sumbar{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);margin-bottom:14px;align-items:center;}
+.psb-item{display:flex;flex-direction:column;align-items:center;}
+.psb-num{font-size:20px;font-weight:900;font-family:'JetBrains Mono',monospace;}
+.psb-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);}
+
+/* PRINT */
+.print-hdr{display:none;text-align:center;margin-bottom:16px;}
+@media print{
+  .hdr,.tab-bar,.gen-controls,.filter-bar,.btn,.stats-bar,[data-noprint],.sync-bar{display:none!important;}
+  .print-hdr{display:block!important;}
+  body{background:#fff;color:#000;}
+  .ev-wrap{background:#fff;padding:0;}
+  .area-card{border:1px solid #ccc;page-break-inside:avoid;}
+}
+@media(max-width:768px){
+  .form-row{grid-template-columns:1fr;}
+  .stats-bar{grid-template-columns:repeat(3,1fr);}
+  .escala-grid{grid-template-columns:1fr;}
+  .hdr{flex-direction:column;gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-badge">SSP23</div>
+    <div>
+      <div class="hdr-title">Escala Operacional · SUZANO</div>
+      <div class="hdr-sub">MERCADO LIVRE · FULFILLMENT</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showPage('page-gen')">⚡ Gerar Escala</button>
+    <button class="tab-btn" onclick="showPage('page-visual')">🗺️ Escala Visual</button>
+    <button class="tab-btn" onclick="showPage('page-presenca')">✅ Presença</button>
+    <button class="tab-btn" onclick="showPage('page-colab')">👥 Colaboradores</button>
+    <button class="tab-btn" onclick="showPage('page-areas')">🗂️ Áreas</button>
+  </div>
+</div>
+
+<!-- SYNC STATUS BAR -->
+<div class="sync-bar">
+  <div class="sync-dot" id="sync-dot"></div>
+  <span id="sync-status">Inicializando...</span>
+  <span id="sync-time"></span>
+  <span style="margin-left:auto;font-size:10px;color:var(--text-muted);">💾 Use <strong style="color:var(--accent)">Fazer Backup</strong> em Colaboradores para salvar um arquivo de segurança</span>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════
+     GERAR ESCALA
+═══════════════════════════════════ -->
+<div id="page-gen" class="page active">
+  <div class="gen-controls">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;">
+      <label style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;">Data</label>
+      <input type="date" id="escala-date" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;">
+    </div>
+    <div style="flex:1;">
+      <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Escalas</div>
+      <div style="display:flex;gap:6px;" id="scale-quick-select">
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="toggleScaleQuick('A')"><span style="color:var(--sa);font-weight:900;">A</span></button>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="toggleScaleQuick('B')"><span style="color:var(--sb);font-weight:900;">B</span></button>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="toggleScaleQuick('C')"><span style="color:var(--sc);font-weight:900;">C</span></button>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="toggleScaleQuick('D')"><span style="color:var(--sd);font-weight:900;">D</span></button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;">
+      <button class="btn btn-primary btn-big" onclick="generateEscala()">⚡ GERAR ESCALA</button>
+      <button class="btn btn-blue" id="btn-view-vis" onclick="showPage('page-visual')" style="display:none;">🗺️ Ver Visual</button>
+    </div>
+  </div>
+  <div id="sel-scales-info" class="alert alert-info" style="display:none;"></div>
+  <div id="escala-output"><div class="empty-state"><div class="icon">📋</div><p>Selecione as escalas e clique em <strong>Gerar Escala</strong></p></div></div>
+</div>
+
+<!-- ══════════════════════════════════
+     ESCALA VISUAL
+═══════════════════════════════════ -->
+<div id="page-visual" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;" data-noprint>
+    <div>
+      <div style="font-size:18px;font-weight:900;color:var(--accent);font-family:'JetBrains Mono',monospace;" id="vis-date-lbl">—</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Clique em qualquer vaga para alterar manualmente · Alterações salvas automaticamente</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-ghost" onclick="generateEscala();showPage('page-visual');" style="font-size:11px;">🔄 Regerar</button>
+      <button class="btn btn-success" onclick="showPage('page-presenca')" style="font-size:11px;">✅ Presença</button>
+      <button class="btn btn-primary" onclick="window.print()" style="font-size:11px;">🖨️ Imprimir</button>
+    </div>
+  </div>
+  <div id="vis-empty" class="empty-state" style="display:none;"><div class="icon">🗺️</div><p>Gere uma escala primeiro em <strong>⚡ Gerar Escala</strong></p></div>
+  <div id="vis-content" style="display:none;">
+    <div class="ev-wrap">
+      <div class="ev-page" id="ev-page-inner"><!-- JS BUILD --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PRESENÇA
+═══════════════════════════════════ -->
+<div id="page-presenca" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;" data-noprint>
+    <div>
+      <div style="font-size:15px;font-weight:700;">Lista de Presença</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="pres-date-lbl">—</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-ghost" style="font-size:11px;" onclick="exportPresenca()">⬇ CSV</button>
+      <button class="btn btn-primary" style="font-size:11px;" onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+  </div>
+  <div id="pres-empty" class="empty-state" style="display:none;"><div class="icon">✅</div><p>Gere uma escala primeiro</p></div>
+  <div id="pres-content" style="display:none;">
+    <div class="pres-sumbar">
+      <div class="psb-item"><div class="psb-num" style="color:var(--green);" id="psb-present">0</div><div class="psb-lbl">Presentes</div></div>
+      <div style="width:1px;background:var(--border);height:36px;"></div>
+      <div class="psb-item"><div class="psb-num" style="color:var(--red);" id="psb-absent">0</div><div class="psb-lbl">Ausentes</div></div>
+      <div style="width:1px;background:var(--border);height:36px;"></div>
+      <div class="psb-item"><div class="psb-num" style="color:var(--purple);" id="psb-folga">0</div><div class="psb-lbl">Folgas</div></div>
+      <div style="width:1px;background:var(--border);height:36px;"></div>
+      <div class="psb-item"><div class="psb-num" style="color:var(--blue);" id="psb-atestado">0</div><div class="psb-lbl">Atestados</div></div>
+      <div style="width:1px;background:var(--border);height:36px;"></div>
+      <div class="psb-item"><div class="psb-num" id="psb-total">0</div><div class="psb-lbl">Total</div></div>
+    </div>
+    <div class="filter-bar" data-noprint>
+      <input type="text" id="pres-search" placeholder="🔍 Buscar..." oninput="renderPresenca()">
+      <select id="pres-filter" onchange="renderPresenca()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-family:'Inter',sans-serif;font-size:12px;outline:none;">
+        <option value="">Todos</option><option value="present">Presentes</option>
+        <option value="absent">Ausentes</option><option value="folga">Folgas</option>
+        <option value="atestado">Atestados</option><option value="undefined">Sem status</option>
+      </select>
+    </div>
+    <div class="pres-grid" id="pres-grid"></div>
+    <div id="abs-report" style="margin-top:24px;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     COLABORADORES
+═══════════════════════════════════ -->
+<div id="page-colab" class="page">
+  <div class="card">
+    <div class="sec-title">Cadastrar Colaborador</div>
+    <div class="form-row">
+      <div class="fg"><label>Nome Completo</label><input type="text" id="cn-nome" placeholder="Ex: João Silva"></div>
+      <div class="fg"><label>Escala</label><select id="cn-escala"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+      <div class="fg"><label>Tipo</label><select id="cn-tipo"><option value="Fixo">Fixo</option><option value="Polly">Polly</option><option value="Aprendiz">Aprendiz</option></select></div>
+      <div><button class="btn btn-primary" onclick="addColab()" style="height:36px;margin-top:20px;">+ Adicionar</button></div>
+    </div>
+    <div class="fg" style="margin-top:6px;"><label>Áreas habilitadas</label><div class="check-group" id="cn-skills"></div></div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--sa)" id="st-a">0</div><div class="stat-lbl">Escala A</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--sb)" id="st-b">0</div><div class="stat-lbl">Escala B</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--sc)" id="st-c">0</div><div class="stat-lbl">Escala C</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--sd)" id="st-d">0</div><div class="stat-lbl">Escala D</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="csearch" placeholder="🔍 Buscar colaborador..." oninput="renderColabs()">
+    <select id="cfilter-esc" onchange="renderColabs()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-family:'Inter',sans-serif;font-size:12px;outline:none;">
+      <option value="">Todas escalas</option><option value="A">Escala A</option><option value="B">Escala B</option><option value="C">Escala C</option><option value="D">Escala D</option>
+    </select>
+    <button class="btn btn-success" style="font-size:11px;" onclick="exportColabs()" title="Salva todos os dados em um arquivo JSON de backup no seu computador">💾 Fazer Backup</button>
+    <button class="btn btn-ghost" style="font-size:11px;" onclick="document.getElementById('import-file').click()" title="Restaura dados de um arquivo de backup JSON">⬆ Restaurar Backup</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importColabs(event)">
+  </div>
+  <table class="collab-table"><thead><tr><th>#</th><th>Nome</th><th>Escala</th><th>Tipo</th><th>Áreas</th><th>Ações</th></tr></thead><tbody id="colab-tbody"></tbody></table>
+</div>
+
+<!-- ══════════════════════════════════
+     ÁREAS
+═══════════════════════════════════ -->
+<div id="page-areas" class="page">
+  <div class="card">
+    <div class="sec-title">Nova Área</div>
+    <div class="form-row">
+      <div class="fg"><label>Nome</label><input type="text" id="an-nome" placeholder="Ex: SORTING"></div>
+      <div class="fg"><label>Seção</label><input type="text" id="an-secao" placeholder="Ex: Sorting"></div>
+      <div class="fg"><label>Vagas</label><input type="number" id="an-vagas" value="1" min="1" max="30"></div>
+      <div><button class="btn btn-primary" onclick="addArea()" style="height:36px;margin-top:20px;">+ Adicionar</button></div>
+    </div>
+  </div>
+  <div id="areas-list"></div>
+</div>
+
+</div><!-- .main -->
+
+<!-- MODAL: EDIT COLAB -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <h3>✏️ Editar Colaborador</h3>
+    <div class="fg" style="margin-bottom:10px;"><label>Nome</label><input type="text" id="edit-nome"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div class="fg"><label>Escala</label><select id="edit-escala"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+      <div class="fg"><label>Tipo</label><select id="edit-tipo"><option value="Fixo">Fixo</option><option value="Polly">Polly</option><option value="Aprendiz">Aprendiz</option></select></div>
+    </div>
+    <div class="fg"><label>Áreas</label><div class="check-group" id="edit-skills"></div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveEdit()">Salvar</button></div>
+  </div>
+</div>
+
+<!-- MODAL: SWAP -->
+<div class="modal-overlay" id="modal-swap">
+  <div class="modal" style="max-width:480px;">
+    <h3>🔄 Alterar Posição</h3>
+    <div style="margin-bottom:14px;">
+      <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">VAGA ATUAL</div>
+      <div style="font-size:14px;font-weight:700;" id="sw-area"></div>
+      <div style="font-size:13px;color:var(--accent);font-weight:700;margin-top:3px;" id="sw-current"></div>
+    </div>
+    <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">Novo colaborador:</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);padding:6px;margin-bottom:8px;">
+      <input type="text" id="sw-search" placeholder="Buscar..." oninput="filterSwap()"
+        style="width:100%;background:transparent;border:none;color:var(--text);font-size:12px;outline:none;">
+    </div>
+    <div id="sw-list" style="max-height:260px;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeSwap()">Cancelar</button>
+      <button class="btn btn-danger" onclick="clearSlot()" style="margin-right:auto;">🗑 Limpar vaga</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let colaboradores = [];
+let areas = [];
+let selectedScales = new Set();
+let editingId = null;
+let curAssign = {};        // current assignments
+let presenceData = {};
+let swapTarget = null;
+
+// ═══════════════════════════════════════════════════
+//  STORAGE — localStorage persistente (arquivo local)
+// ═══════════════════════════════════════════════════
+const STORE_KEY_COLABS  = 'ssp23-colabs-v4';
+const STORE_KEY_AREAS   = 'ssp23-areas-v4';
+const STORE_KEY_ESCALA  = 'ssp23-escala-v4';
+const STORE_KEY_PRESENCA= 'ssp23-presenca-v4';
+
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-status');
+  dot.className = 'sync-dot ' + state;
+  txt.textContent = msg;
+  if (state === 'ok') {
+    document.getElementById('sync-time').textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR');
+  }
+}
+
+function lsSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch(e) {
+    console.error('localStorage set error:', e);
+    return false;
+  }
+}
+
+function lsGet(key) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+async function saveAll() {
+  setSyncStatus('saving', 'Salvando...');
+  try {
+    lsSet(STORE_KEY_COLABS,   colaboradores);
+    lsSet(STORE_KEY_AREAS,    areas);
+    lsSet(STORE_KEY_ESCALA,   curAssign);
+    lsSet(STORE_KEY_PRESENCA, presenceData);
+    setSyncStatus('ok', 'Dados salvos no navegador ✓');
+  } catch(e) {
+    setSyncStatus('err', 'Erro ao salvar: ' + e.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  DEFAULT AREAS — baseado no PDF
+// ═══════════════════════════════════════════════════
+const defaultAreas = [
+  // INBOUND
+  { id: 10, nome: 'FOS-LACRE',              secao: 'Inbound', vagas: 2 },
+  { id: 11, nome: 'DESEMPILHAMENTO/MANGA',  secao: 'Inbound', vagas: 3 },
+  { id: 12, nome: 'DOCA 1-2',               secao: 'Inbound', vagas: 4 },
+  { id: 13, nome: 'DOCA 3-4',               secao: 'Inbound', vagas: 4 },
+  { id: 14, nome: 'INVENTARIO CONDOMINIO',  secao: 'Inbound', vagas: 2 },
+  { id: 15, nome: 'ETIQUETAGEM',            secao: 'Inbound', vagas: 3 },
+  { id: 16, nome: 'RESPONSAVEL (INBOUND)',  secao: 'Inbound', vagas: 1 },
+  // VOLUMOSO
+  { id: 20, nome: 'GUARDAR VOLUMOSO',       secao: 'Volumoso', vagas: 4 },
+  { id: 21, nome: 'BIG PS VOLUMOSO',        secao: 'Volumoso', vagas: 3 },
+  { id: 22, nome: 'ABASTECIMENTO VOL.',     secao: 'Volumoso', vagas: 2 },
+  { id: 23, nome: 'RESPONSAVEL (VOL.)',     secao: 'Volumoso', vagas: 1 },
+  // CAIXAS
+  { id: 30, nome: 'CAIXAS (Operação)',      secao: 'Caixas', vagas: 6 },
+  { id: 31, nome: 'RESPONSAVEL (CAIXA)',    secao: 'Caixas', vagas: 1 },
+  // ABASTECIMENTO
+  { id: 40, nome: 'ABASTECIMENTO',          secao: 'Abastecimento', vagas: 6 },
+  // CARRINHO
+  { id: 50, nome: 'CARRINHO',               secao: 'Carrinho', vagas: 5 },
+  // SORTING
+  { id: 60, nome: 'SORTING',               secao: 'Sorting', vagas: 17 },
+  { id: 61, nome: 'PESCA (Buffer)',         secao: 'Sorting', vagas: 14 },
+  { id: 62, nome: 'GOLEIRO',               secao: 'Sorting', vagas: 1 },
+  { id: 63, nome: 'RESPONSAVEL (SORT.)',   secao: 'Sorting', vagas: 1 },
+  // STAGE ZONE
+  { id: 70, nome: 'STAGE ZONE',            secao: 'Stage Zone', vagas: 6 },
+  { id: 71, nome: 'SACAS',                 secao: 'Stage Zone', vagas: 2 },
+  // 5S
+  { id: 80, nome: '5S',                    secao: '5S', vagas: 4 },
+  // OPS
+  { id: 90, nome: 'OPS (SUPERVISOR)',      secao: 'OPS', vagas: 3 },
+];
+
+const secColors = {
+  'Inbound':'#1565C0','Volumoso':'#6A1B9A','Caixas':'#E65100',
+  'Abastecimento':'#1B5E20','Carrinho':'#006064','Sorting':'#2E7D32',
+  'Stage Zone':'#F57F17','5S':'#BF360C','OPS':'#37474F','Organização':'#4527A0'
+};
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+async function init() {
+  setSyncStatus('saving', 'Carregando dados...');
+  colaboradores = lsGet(STORE_KEY_COLABS)   || [];
+  areas         = lsGet(STORE_KEY_AREAS)    || defaultAreas;
+  curAssign     = lsGet(STORE_KEY_ESCALA)   || {};
+  presenceData  = lsGet(STORE_KEY_PRESENCA) || {};
+  const total = colaboradores.length;
+  setSyncStatus('ok', total > 0 ? `${total} colaboradores carregados ✓` : 'Nenhum dado salvo ainda — cadastre os colaboradores');
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('escala-date').value = today;
+
+  renderSkillCBs('cn-skills', []);
+  renderColabs();
+  renderAreas();
+  updateStats();
+
+  // If escala exists, show vis button
+  if (curAssign._date) document.getElementById('btn-view-vis').style.display = 'inline-flex';
+}
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGES = ['page-gen','page-visual','page-presenca','page-colab','page-areas'];
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn')[PAGES.indexOf(id)].classList.add('active');
+  if (id==='page-visual')   renderVisual();
+  if (id==='page-presenca') renderPresenca();
+}
+
+// ═══════════════════════════════════════════════════
+//  SCALE QUICK SELECT
+// ═══════════════════════════════════════════════════
+const scaleClrs = {A:'var(--sa)',B:'var(--sb)',C:'var(--sc)',D:'var(--sd)'};
+function toggleScaleQuick(s) {
+  selectedScales.has(s) ? selectedScales.delete(s) : selectedScales.add(s);
+  document.querySelectorAll('#scale-quick-select .btn').forEach((btn,i)=>{
+    const l=['A','B','C','D'][i], c=scaleClrs[l];
+    if (selectedScales.has(l)){btn.style.background=c;btn.style.borderColor=c;btn.querySelector('span').style.color='#000';}
+    else{btn.style.background='transparent';btn.style.borderColor='var(--border)';btn.querySelector('span').style.color=c;}
+  });
+  const info=document.getElementById('sel-scales-info');
+  if (selectedScales.size>0){
+    const arr=[...selectedScales].sort();
+    info.innerHTML='📋 '+arr.map(s=>`Escala <strong>${s}</strong>: ${colaboradores.filter(c=>c.escala===s).length}`).join(' · ');
+    info.style.display='block';
+  } else info.style.display='none';
+}
+
+// ═══════════════════════════════════════════════════
+//  SHUFFLE
+// ═══════════════════════════════════════════════════
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ═══════════════════════════════════════════════════
+//  GENERATE ESCALA
+// ═══════════════════════════════════════════════════
+async function generateEscala() {
+  if (selectedScales.size===0){alert('Selecione pelo menos uma escala!');return;}
+  const dateVal=document.getElementById('escala-date').value;
+  const dateLbl=dateVal?new Date(dateVal+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+
+  let pool=shuffle(colaboradores.filter(c=>selectedScales.has(c.escala)));
+  const assign={};
+  const used=new Set();
+
+  areas.forEach(area=>{
+    const elig=pool.filter(c=>!used.has(c.id)&&(c.skills||[]).includes(area.id));
+    const picks=elig.slice(0,area.vagas);
+    assign[area.id]=picks.map(p=>({id:p.id,nome:p.nome}));
+    picks.forEach(p=>used.add(p.id));
+  });
+
+  const rem=pool.filter(c=>!used.has(c.id));
+  assign._remaining=rem.map(c=>({id:c.id,nome:c.nome}));
+  assign._date=dateLbl;
+  assign._scales=[...selectedScales].sort();
+
+  curAssign=assign;
+
+  // init presença
+  pool.forEach(c=>{ if(!presenceData[c.id]) presenceData[c.id]={status:'present',reason:''}; });
+
+  await saveAll();
+  document.getElementById('btn-view-vis').style.display='inline-flex';
+
+  // Build list output
+  const sections={};
+  areas.forEach(a=>{if(!sections[a.secao])sections[a.secao]=[];sections[a.secao].push(a);});
+  const totalP=pool.length, assignedC=used.size, remC=rem.length;
+
+  let html=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;" data-noprint>
+      <div>
+        <div style="font-size:18px;font-weight:900;color:var(--accent);font-family:'JetBrains Mono',monospace;">${dateLbl}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Escalas: ${assign._scales.join(', ')} · ${totalP} colaboradores · ${assignedC} alocados · ${remC} sem área</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" onclick="generateEscala()" style="font-size:11px;">🔄 Regerar</button>
+        <button class="btn btn-blue" onclick="showPage('page-visual')" style="font-size:11px;">🗺️ Escala Visual</button>
+        <button class="btn btn-success" onclick="showPage('page-presenca')" style="font-size:11px;">✅ Presença</button>
+        <button class="btn btn-primary" onclick="window.print()" style="font-size:11px;">🖨️ Imprimir</button>
+      </div>
+    </div>
+    <div class="escala-grid">`;
+
+  for(const [sec,items] of Object.entries(sections)){
+    const color=secColors[sec]||'#9ca3af';
+    const secTot=items.reduce((s,a)=>s+(assign[a.id]?.length||0),0);
+    html+=`<div class="area-card" style="border-top-color:${color}">
+      <div class="area-card-hdr"><div class="area-card-title" style="color:${color}">${sec}</div><div class="area-card-cnt">${secTot}p</div></div>
+      <div class="area-card-body">`;
+    items.forEach(area=>{
+      const people=assign[area.id]||[];
+      html+=`<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <div style="font-size:9px;font-weight:700;color:${color};letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;">${area.nome} <span style="color:var(--text-muted);font-weight:400;">(${people.length}/${area.vagas})</span></div>`;
+      for(let i=0;i<area.vagas;i++){
+        const p=people[i];
+        html+=`<div class="pos-row"><span class="pos-lbl">Vaga ${i+1}</span><span class="pos-name ${!p?'empty':''}">${p?p.nome:'SEM PESSOA'}</span></div>`;
+      }
+      html+='</div>';
+    });
+    html+='</div></div>';
+  }
+  html+='</div>';
+
+  if(rem.length>0){
+    html+=`<div class="card" style="margin-top:16px;border-top:3px solid var(--accent2);">
+      <div class="sec-title" style="color:var(--accent2);">Sem área (${rem.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${rem.map(c=>`<div style="background:var(--surface2);border:1px solid var(--border);padding:6px 12px;"><div style="font-size:12px;font-weight:600;">${c.nome}</div></div>`).join('')}
+      </div></div>`;
+  }
+
+  document.getElementById('escala-output').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════
+//  ESCALA VISUAL — LAYOUT FIEL AO PDF
+// ═══════════════════════════════════════════════════
+function renderVisual() {
+  const saved = curAssign._date ? curAssign : null;
+  if(!saved){
+    document.getElementById('vis-empty').style.display='block';
+    document.getElementById('vis-content').style.display='none';
+    return;
+  }
+  document.getElementById('vis-empty').style.display='none';
+  document.getElementById('vis-content').style.display='block';
+  document.getElementById('vis-date-lbl').textContent = saved._date||'';
+
+  // Helper: get people in an area
+  const getPeople = (areaId) => (saved[areaId] || []);
+  // Helper: render a slot
+  const slot = (areaId, idx, role, extra='') => {
+    const people = getPeople(areaId);
+    const p = people[idx];
+    const slotKey = `${areaId}__${idx}`;
+    const resp = extra==='resp';
+    return `<div class="ev-slot ${resp?'ev-resp':''}" onclick="openSwap(${areaId},${idx},'${slotKey}')">
+      <div class="ev-slot-role">${role}</div>
+      <div class="ev-slot-name ${p?'':'empty'}">${p?p.nome:'— vaga —'}</div>
+      <button class="ev-slot-edit" onclick="event.stopPropagation();openSwap(${areaId},${idx},'${slotKey}')">✏️</button>
+    </div>`;
+  };
+  // Helper: render N slots of an area
+  const slotsFor = (areaId, role, count, startIdx=0) => {
+    let h='';
+    for(let i=startIdx;i<startIdx+count;i++) h+=slot(areaId,i,role);
+    return h;
+  };
+
+  // Count total HC
+  let totalHC = 0;
+  areas.forEach(a => { totalHC += (saved[a.id]||[]).length; });
+
+  // Find area IDs by nome
+  const aById = (nome) => areas.find(a=>a.nome===nome)||{id:0,vagas:0};
+
+  const aInbFosLacre   = aById('FOS-LACRE');
+  const aInbDesemp     = aById('DESEMPILHAMENTO/MANGA');
+  const aInbDoca12     = aById('DOCA 1-2');
+  const aInbDoca34     = aById('DOCA 3-4');
+  const aInbInv        = aById('INVENTARIO CONDOMINIO');
+  const aInbEtiq       = aById('ETIQUETAGEM');
+  const aInbResp       = aById('RESPONSAVEL (INBOUND)');
+
+  const aVolGuardar    = aById('GUARDAR VOLUMOSO');
+  const aVolBigPs      = aById('BIG PS VOLUMOSO');
+  const aVolAbast      = aById('ABASTECIMENTO VOL.');
+  const aVolResp       = aById('RESPONSAVEL (VOL.)');
+
+  const aCxOp          = aById('CAIXAS (Operação)');
+  const aCxResp        = aById('RESPONSAVEL (CAIXA)');
+
+  const aAbast         = aById('ABASTECIMENTO');
+  const aCarrinho      = aById('CARRINHO');
+
+  const aSorting       = aById('SORTING');
+  const aPesca         = aById('PESCA (Buffer)');
+  const aGoleiro       = aById('GOLEIRO');
+  const aSortResp      = aById('RESPONSAVEL (SORT.)');
+
+  const aStage         = aById('STAGE ZONE');
+  const aSacas         = aById('SACAS');
+  const a5s            = aById('5S');
+  const aOps           = aById('OPS (SUPERVISOR)');
+
+  // Lanes: right side A→L (12 lanes), left side M→T (8 lanes)
+  // Total rows = max(12, 8) = 12
+  const rightLanes = ['A','B','C','D','E','F','G','H','I','J','K','L']; // 12 rows, right col
+  const leftLanes  = ['M','N','O','P','Q','R','S','T'];                  // 8 rows, left col
+  const numLanes   = 12; // driven by right side
+
+  const sortPeople  = getPeople(aSorting.id);
+  const pescaPeople = getPeople(aPesca.id);
+  const halfSort  = Math.ceil(sortPeople.length / 2);
+  const sortLeft  = sortPeople.slice(0, halfSort);
+  const sortRight = sortPeople.slice(halfSort);
+  const halfPesca  = Math.ceil(pescaPeople.length / 2);
+  const pescaLeft  = pescaPeople.slice(0, halfPesca);
+  const pescaRight = pescaPeople.slice(halfPesca);
+
+  const sortSlotLeft = (idx) => {
+    const p = sortLeft[idx];
+    return `<div class="ev-slot" style="text-align:right;" onclick="openSwap(${aSorting.id},${idx},'${aSorting.id}__${idx}')">
+      <div class="ev-slot-role" style="text-align:right;">SO</div>
+      <div class="ev-slot-name ${p?'':'empty'}" style="text-align:right;">${p?p.nome:'— vaga —'}</div>
+      <button class="ev-slot-edit" onclick="event.stopPropagation();openSwap(${aSorting.id},${idx},'${aSorting.id}__${idx}')">✏️</button>
+    </div>`;
+  };
+  const pescaSlotLeft = (idx) => {
+    const p = pescaLeft[idx];
+    return `<div class="ev-slot" style="text-align:right;" onclick="openSwap(${aPesca.id},${idx},'${aPesca.id}__${idx}')">
+      <div class="ev-slot-role" style="text-align:right;">PE</div>
+      <div class="ev-slot-name ${p?'':'empty'}" style="text-align:right;">${p?p.nome:'— vaga —'}</div>
+      <button class="ev-slot-edit" onclick="event.stopPropagation();openSwap(${aPesca.id},${idx},'${aPesca.id}__${idx}')">✏️</button>
+    </div>`;
+  };
+  const sortSlotRight = (idx) => {
+    const ai = halfSort + idx;
+    const p = sortRight[idx];
+    return `<div class="ev-slot" onclick="openSwap(${aSorting.id},${ai},'${aSorting.id}__${ai}')">
+      <div class="ev-slot-role">SO</div>
+      <div class="ev-slot-name ${p?'':'empty'}">${p?p.nome:'— vaga —'}</div>
+      <button class="ev-slot-edit" onclick="event.stopPropagation();openSwap(${aSorting.id},${ai},'${aSorting.id}__${ai}')">✏️</button>
+    </div>`;
+  };
+  const pescaSlotRight = (idx) => {
+    const ai = halfPesca + idx;
+    const p = pescaRight[idx];
+    return `<div class="ev-slot" onclick="openSwap(${aPesca.id},${ai},'${aPesca.id}__${ai}')">
+      <div class="ev-slot-role">PE</div>
+      <div class="ev-slot-name ${p?'':'empty'}">${p?p.nome:'— vaga —'}</div>
+      <button class="ev-slot-edit" onclick="event.stopPropagation();openSwap(${aPesca.id},${ai},'${aPesca.id}__${ai}')">✏️</button>
+    </div>`;
+  };
+
+  // Build lane rows — 6 columns: sort_left | pesca_left | letter_left(M-T) | letter_right(A-L) | pesca_right | sort_right
+  let laneRows = '';
+  for(let i=0;i<numLanes;i++){
+    const lLetter = leftLanes[i]  || ''; // M-T column
+    const rLetter = rightLanes[i] || ''; // A-L column
+    const lLetterHtml = lLetter
+      ? `<div style="background:#111;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #333;border-right:1px solid #333;min-height:38px;">${lLetter}</div>`
+      : `<div style="background:#1a1a1a;border-bottom:2px solid #333;border-right:1px solid #333;min-height:38px;"></div>`;
+    const rLetterHtml = rLetter
+      ? `<div style="background:#111;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #333;border-right:1px solid #444;min-height:38px;">${rLetter}</div>`
+      : `<div style="background:#1a1a1a;border-bottom:2px solid #333;border-right:1px solid #444;min-height:38px;"></div>`;
+    laneRows += `<div style="display:contents;">
+      <div>${i<sortLeft.length   ? sortSlotLeft(i)   : `<div style="min-height:38px;border-bottom:1px solid #eee;"></div>`}</div>
+      <div>${i<pescaLeft.length  ? pescaSlotLeft(i)  : `<div style="min-height:38px;border-bottom:1px solid #eee;"></div>`}</div>
+      ${lLetterHtml}
+      ${rLetterHtml}
+      <div>${i<pescaRight.length ? pescaSlotRight(i) : `<div style="min-height:38px;border-bottom:1px solid #eee;"></div>`}</div>
+      <div>${i<sortRight.length  ? sortSlotRight(i)  : `<div style="min-height:38px;border-bottom:1px solid #eee;"></div>`}</div>
+    </div>`;
+  }
+
+  // Goleiro
+  const golP = getPeople(aGoleiro.id)[0];
+  const sortRespP = getPeople(aSortResp.id)[0];
+
+  // Summary table
+  let sumRows = '';
+  let secTots = {};
+  areas.forEach(a => {
+    const cnt = (saved[a.id]||[]).length;
+    if(!secTots[a.secao]) secTots[a.secao] = 0;
+    secTots[a.secao] += cnt;
+  });
+  Object.entries(secTots).forEach(([sec,cnt])=>{
+    if(cnt===0) return;
+    const pct = Math.round(cnt/Math.max(totalHC,1)*100);
+    sumRows += `<tr><td style="font-weight:600;">${sec}</td><td style="font-weight:700;">${cnt}</td><td style="color:#666;font-size:10px;">${pct}%</td></tr>`;
+  });
+
+  const html = `
+    <div class="ev-header">
+      <div class="ev-header-left">
+        <div class="ev-date-badge">${saved._date||'—'}</div>
+        <div>
+          <div class="ev-op-title">SSP23 · OPERAÇÃO SUZANO</div>
+          <div class="ev-op-sub">Escalas: ${(saved._scales||[]).join(', ')} · ${totalHC} colaboradores</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#aaa;">Clique em qualquer vaga para editar</div>
+    </div>
+
+    <!-- TOP: Inbound + Volumoso + OPS/Abastecimento + Carrinho/5S -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:2px solid #bbb;">
+
+      <!-- INBOUND -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:${secColors.Inbound};">INBOUND · OVERMORROW</div>
+        ${slot(aInbResp.id,0,'RESPONSÁVEL','resp')}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">FOS-LACRE</div>
+        ${slotsFor(aInbFosLacre.id,'FOS-LACRE',aInbFosLacre.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">DESEMPILHAMENTO / MANGA</div>
+        ${slotsFor(aInbDesemp.id,'DESEMP.',aInbDesemp.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">DOCA 1-2</div>
+        ${slotsFor(aInbDoca12.id,'DOCA 1-2',aInbDoca12.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">DOCA 3-4</div>
+        ${slotsFor(aInbDoca34.id,'DOCA 3-4',aInbDoca34.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">ETIQUETAGEM</div>
+        ${slotsFor(aInbEtiq.id,'ETIQ.',aInbEtiq.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">INVENTÁRIO CONDOMÍNIO</div>
+        ${slotsFor(aInbInv.id,'INV.',aInbInv.vagas)}
+      </div>
+
+      <!-- VOLUMOSO -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:${secColors.Volumoso};">VOLUMOSO</div>
+        ${slot(aVolResp.id,0,'RESPONSÁVEL','resp')}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">GUARDAR</div>
+        ${slotsFor(aVolGuardar.id,'GUARDAR',aVolGuardar.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">BIG PS</div>
+        ${slotsFor(aVolBigPs.id,'BIG PS',aVolBigPs.vagas)}
+        <div style="font-size:8px;font-weight:700;color:#888;letter-spacing:1px;padding:3px 7px;background:#f5f5f5;border-bottom:1px solid #ddd;">ABASTECIMENTO</div>
+        ${slotsFor(aVolAbast.id,'ABAST.',aVolAbast.vagas)}
+      </div>
+
+      <!-- CAIXAS + ABASTECIMENTO -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:${secColors.Caixas};">CAIXAS</div>
+        ${slot(aCxResp.id,0,'RESPONSÁVEL','resp')}
+        ${slotsFor(aCxOp.id,'CX',aCxOp.vagas)}
+        <div class="ev-section-title" style="background:${secColors.Abastecimento};margin-top:6px;">ABASTECIMENTO</div>
+        ${slotsFor(aAbast.id,'FL',aAbast.vagas)}
+      </div>
+
+      <!-- CARRINHO + 5S + OPS -->
+      <div>
+        <div class="ev-section-title" style="background:${secColors.Carrinho};">CARRINHO</div>
+        ${slotsFor(aCarrinho.id,'CA',aCarrinho.vagas)}
+        <div class="ev-section-title" style="background:${secColors['5S']};margin-top:6px;">5S</div>
+        ${slotsFor(a5s.id,'5S',a5s.vagas)}
+        <div class="ev-section-title" style="background:${secColors.OPS};margin-top:6px;">OPS (SUPERVISORES)</div>
+        ${slotsFor(aOps.id,'OPS',aOps.vagas)}
+      </div>
+    </div>
+
+    <!-- SORTING FLOOR -->
+    <div>
+      <!-- Column headers -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 36px 36px 1fr 1fr;background:#1a1a1a;color:#aaa;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center;">
+        <div style="padding:5px;border-right:1px solid #333;color:#a5d6a7;">SORTING</div>
+        <div style="padding:5px;border-right:1px solid #333;color:#90caf9;">PESCA</div>
+        <div style="padding:5px 2px;border-right:1px solid #333;color:#ffe600;font-size:8px;">M→T</div>
+        <div style="padding:5px 2px;border-right:1px solid #333;color:#ffe600;font-size:8px;">A→L</div>
+        <div style="padding:5px;border-right:1px solid #333;color:#90caf9;">PESCA</div>
+        <div style="padding:5px;color:#a5d6a7;">SORTING</div>
+      </div>
+      <!-- Lane rows + street columns side by side -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 36px 36px 1fr 1fr;grid-auto-rows:auto;">
+        <!-- Left sorting + pesca + street letters + right pesca + right sorting -->
+        ${laneRows}
+      </div>
+    </div>
+
+    <!-- GOLEIRO + STAGE ZONE + SACAS + RESUMO -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 160px;border-top:2px solid #bbb;">
+      <!-- GOLEIRO -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:#1B5E20;">GOLEIRO</div>
+        <div class="ev-slot ev-resp" onclick="openSwap(${aGoleiro.id},0,'${aGoleiro.id}__0')">
+          <div class="ev-slot-role">GOLEIRO</div>
+          <div class="ev-slot-name ${golP?'':'empty'}" style="font-size:15px;">${golP?golP.nome:'— vaga —'}</div>
+          <button class="ev-slot-edit">✏️</button>
+        </div>
+        <div class="ev-section-title" style="background:#2E7D32;margin-top:4px;">RESP. SORTING</div>
+        <div class="ev-slot ev-resp" onclick="openSwap(${aSortResp.id},0,'${aSortResp.id}__0')">
+          <div class="ev-slot-role">RESPONSÁVEL</div>
+          <div class="ev-slot-name ${sortRespP?'':'empty'}">${sortRespP?sortRespP.nome:'— vaga —'}</div>
+          <button class="ev-slot-edit">✏️</button>
+        </div>
+      </div>
+
+      <!-- STAGE ZONE -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:${secColors['Stage Zone']};">STAGE ZONE</div>
+        ${slotsFor(aStage.id,'SZ',aStage.vagas)}
+      </div>
+
+      <!-- SACAS -->
+      <div style="border-right:2px solid #bbb;">
+        <div class="ev-section-title" style="background:#5D4037;">SACAS</div>
+        ${slotsFor(aSacas.id,'SACAS',aSacas.vagas)}
+      </div>
+
+      <!-- RESUMO HC -->
+      <div style="background:#f9f9f9;">
+        <div style="background:#111;color:#ffe600;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 8px;text-align:center;border-bottom:1px solid #333;">RESUMO HC</div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;">
+          <tbody>${sumRows}</tbody>
+        </table>
+        <div style="background:#222;color:#ffe600;text-align:center;padding:8px;margin-top:4px;">
+          <div style="font-size:9px;font-weight:700;letter-spacing:1px;margin-bottom:2px;">TOTAL HC</div>
+          <div style="font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;">${totalHC}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('ev-page-inner').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+//  SWAP
+// ═══════════════════════════════════════════════════
+function openSwap(areaId, slotIndex, key) {
+  swapTarget = {areaId, slotIndex, key};
+  const area = areas.find(a=>a.id===areaId);
+  const people = curAssign[areaId]||[];
+  const current = people[slotIndex];
+  document.getElementById('sw-area').textContent = area?area.nome:`Área ${areaId}`;
+  document.getElementById('sw-current').textContent = current?current.nome:'(vago)';
+  document.getElementById('sw-search').value='';
+  buildSwapList('');
+  document.getElementById('modal-swap').classList.add('open');
+}
+
+function buildSwapList(q) {
+  const lq=q.toLowerCase();
+  // Build map of who is where
+  const whereIs={};
+  areas.forEach(a=>{
+    (curAssign[a.id]||[]).forEach((p,i)=>{
+      if(p) whereIs[p.id]=`${a.nome} #${i+1}`;
+    });
+  });
+  const pool = colaboradores.filter(c=>
+    !q||c.nome.toLowerCase().includes(lq)
+  );
+  let h='';
+  pool.forEach(c=>{
+    const wp=whereIs[c.id]||'';
+    h+=`<div onclick="doSwap(${c.id},'${c.nome.replace(/'/g,"\\'")}')"
+      style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;transition:background .1s;"
+      onmouseover="this.style.background='rgba(255,230,0,.08)'" onmouseout="this.style.background='transparent'">
+      <div>
+        <div style="font-size:12px;font-weight:600;">${c.nome}</div>
+        ${wp?`<div style="font-size:9px;color:var(--text-muted);">Atualmente: ${wp}</div>`:`<div style="font-size:9px;color:var(--green);">Livre</div>`}
+      </div>
+      <span class="sbadge s${c.escala}">${c.escala}</span>
+    </div>`;
+  });
+  document.getElementById('sw-list').innerHTML=h||'<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Nenhum resultado</div>';
+}
+
+function filterSwap(){buildSwapList(document.getElementById('sw-search').value);}
+
+async function doSwap(newId, newName) {
+  if(!swapTarget) return;
+  const {areaId, slotIndex} = swapTarget;
+  if(!curAssign[areaId]) curAssign[areaId]=[];
+  const oldP = curAssign[areaId][slotIndex];
+  // Remove new person from wherever they are
+  areas.forEach(a=>{
+    if(curAssign[a.id]){
+      curAssign[a.id]=curAssign[a.id].map((p,i)=>{
+        if(p&&p.id===newId) return oldP||null;
+        return p;
+      });
+    }
+  });
+  while(curAssign[areaId].length<=slotIndex) curAssign[areaId].push(null);
+  curAssign[areaId][slotIndex]={id:newId,nome:newName};
+  closeSwap();
+  await saveAll();
+  renderVisual();
+}
+
+async function clearSlot() {
+  if(!swapTarget) return;
+  const {areaId, slotIndex} = swapTarget;
+  if(curAssign[areaId]) curAssign[areaId][slotIndex]=null;
+  closeSwap();
+  await saveAll();
+  renderVisual();
+}
+
+function closeSwap(){document.getElementById('modal-swap').classList.remove('open');swapTarget=null;}
+
+// ═══════════════════════════════════════════════════
+//  PRESENÇA
+// ═══════════════════════════════════════════════════
+function getPresPool(){
+  if(!curAssign._date) return null;
+  const people=new Map();
+  areas.forEach(a=>{(curAssign[a.id]||[]).forEach(p=>{if(p&&p.id)people.set(p.id,p);});});
+  (curAssign._remaining||[]).forEach(p=>{if(p&&p.id)people.set(p.id,p);});
+  return{pool:[...people.values()],date:curAssign._date};
+}
+
+function renderPresenca(){
+  const r=getPresPool();
+  if(!r){document.getElementById('pres-empty').style.display='block';document.getElementById('pres-content').style.display='none';return;}
+  document.getElementById('pres-empty').style.display='none';
+  document.getElementById('pres-content').style.display='block';
+  document.getElementById('pres-date-lbl').textContent=r.date||'';
+
+  const q=(document.getElementById('pres-search')?.value||'').toLowerCase();
+  const fst=document.getElementById('pres-filter')?.value||'';
+  const stLbl={present:'✅ Presente',absent:'❌ Faltou',folga:'🏖 Folga',atestado:'🏥 Atestado'};
+
+  let cP=0,cA=0,cF=0,cAt=0;
+  r.pool.forEach(p=>{
+    const st=presenceData[p.id]?.status;
+    if(st==='present')cP++;else if(st==='absent')cA++;else if(st==='folga')cF++;else if(st==='atestado')cAt++;
+  });
+  document.getElementById('psb-present').textContent=cP;
+  document.getElementById('psb-absent').textContent=cA;
+  document.getElementById('psb-folga').textContent=cF;
+  document.getElementById('psb-atestado').textContent=cAt;
+  document.getElementById('psb-total').textContent=r.pool.length;
+
+  const filtered=r.pool.filter(p=>{
+    const matchN=p.nome.toLowerCase().includes(q);
+    const st=presenceData[p.id]?.status||'undefined';
+    const matchS=!fst||st===fst;
+    return matchN&&matchS;
+  });
+
+  document.getElementById('pres-grid').innerHTML=filtered.map(p=>{
+    const pd=presenceData[p.id]||{};
+    const st=pd.status||'';
+    const reason=pd.reason||'';
+    const c=colaboradores.find(x=>x.id===p.id);
+    const cardCls=st==='absent'?'absent':st==='folga'?'folga':st==='atestado'?'atestado':'';
+    const showR=st==='absent'||st==='folga'||st==='atestado';
+    return `<div class="pres-card ${cardCls}" id="pc-${p.id}">
+      <div class="pres-card-name">${p.nome}</div>
+      <div class="pres-card-meta">Escala ${c?.escala||'?'} · ${c?.tipo||'Fixo'}</div>
+      <div class="pres-pills">
+        ${['present','absent','folga','atestado'].map(s=>`<span class="spill ${s} ${st===s?'active':''}" onclick="setStatus(${p.id},'${s}')">${stLbl[s]}</span>`).join('')}
+      </div>
+      <input type="text" class="reason-inp ${showR?'show':''}" id="ri-${p.id}"
+        placeholder="${st==='absent'?'Motivo da falta...':st==='folga'?'Tipo de folga...':'Tipo de atestado...'}"
+        value="${reason}" oninput="setReason(${p.id},this.value)">
+    </div>`;
+  }).join('')||'<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">Nenhum resultado</div>';
+
+  // Absence report
+  const abs=r.pool.filter(p=>{const st=presenceData[p.id]?.status;return st==='absent'||st==='folga'||st==='atestado';});
+  const abRep=document.getElementById('abs-report');
+  if(abs.length>0){
+    abRep.innerHTML=`<div class="sec-title">Relatório de Ausências (${abs.length})</div>${abs.map(p=>{
+      const pd=presenceData[p.id]||{};
+      const c=colaboradores.find(x=>x.id===p.id);
+      const sl={absent:'❌ Faltou',folga:'🏖 Folga',atestado:'🏥 Atestado'}[pd.status]||pd.status;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface);border:1px solid var(--border);margin-bottom:5px;border-left:4px solid ${pd.status==='absent'?'var(--red)':pd.status==='folga'?'var(--purple)':'var(--blue)'};">
+        <div>
+          <div style="font-size:12px;font-weight:700;">${p.nome}</div>
+          <div style="font-size:10px;color:var(--text-muted);">Escala ${c?.escala||'?'} · ${c?.tipo||'Fixo'}</div>
+          ${pd.reason?`<div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Motivo: ${pd.reason}</div>`:''}
+        </div>
+        <div style="font-size:11px;font-weight:700;">${sl}</div>
+      </div>`;
+    }).join('')}`;
+  } else abRep.innerHTML='';
+}
+
+async function setStatus(id,status){
+  if(!presenceData[id])presenceData[id]={};
+  presenceData[id].status=status;
+  await saveAll();
+  renderPresenca();
+}
+
+async function setReason(id,reason){
+  if(!presenceData[id])presenceData[id]={};
+  presenceData[id].reason=reason;
+  // debounce save
+  clearTimeout(window._reasonTimer);
+  window._reasonTimer=setTimeout(()=>saveAll(),800);
+}
+
+function exportPresenca(){
+  const r=getPresPool();if(!r)return;
+  const rows=r.pool.map(p=>{
+    const pd=presenceData[p.id]||{};
+    const c=colaboradores.find(x=>x.id===p.id);
+    return{nome:p.nome,escala:c?.escala||'',tipo:c?.tipo||'',status:pd.status||'',motivo:pd.reason||''};
+  });
+  const csv=['Nome,Escala,Tipo,Status,Motivo',...rows.map(r=>[r.nome,r.escala,r.tipo,r.status,r.motivo].map(v=>`"${v}"`).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`presenca_${(r.date||'').replace(/[\/,\s]/g,'_')}.csv`;a.click();
+}
+
+// ═══════════════════════════════════════════════════
+//  AREAS
+// ═══════════════════════════════════════════════════
+async function addArea(){
+  const nome=document.getElementById('an-nome').value.trim().toUpperCase();
+  const secao=document.getElementById('an-secao').value.trim()||'Geral';
+  const vagas=parseInt(document.getElementById('an-vagas').value)||1;
+  if(!nome)return;
+  areas.push({id:Date.now(),nome,secao,vagas});
+  await saveAll();renderAreas();renderSkillCBs('cn-skills',[]);
+  document.getElementById('an-nome').value='';document.getElementById('an-secao').value='';
+}
+
+async function deleteArea(id){
+  if(!confirm('Remover área?'))return;
+  areas=areas.filter(a=>a.id!==id);
+  await saveAll();renderAreas();
+}
+
+function renderAreas(){
+  const sections={};
+  areas.forEach(a=>{if(!sections[a.secao])sections[a.secao]=[];sections[a.secao].push(a);});
+  let html='';
+  for(const [sec,items] of Object.entries(sections)){
+    const color=secColors[sec]||'#9ca3af';
+    html+=`<div class="card" style="border-top:3px solid ${color};margin-bottom:12px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:${color};text-transform:uppercase;margin-bottom:10px;">${sec}</div>`;
+    items.forEach(a=>{
+      html+=`<div class="area-list-item">
+        <div style="font-weight:600;flex:1;">${a.nome}</div>
+        <div style="color:var(--text-muted);font-size:10px;flex:2;">${a.vagas} vaga${a.vagas>1?'s':''}</div>
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:10px;" onclick="deleteArea(${a.id})">✕</button>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('areas-list').innerHTML=html||'<div class="empty-state"><div class="icon">🗂️</div><p>Nenhuma área</p></div>';
+}
+
+// ═══════════════════════════════════════════════════
+//  COLLABORATORS
+// ═══════════════════════════════════════════════════
+function renderSkillCBs(containerId,selected){
+  const c=document.getElementById(containerId);if(!c)return;
+  const secs={};areas.forEach(a=>{if(!secs[a.secao])secs[a.secao]=[];secs[a.secao].push(a);});
+  let h='';
+  for(const [sec,items] of Object.entries(secs)){
+    const color=secColors[sec]||'#9ca3af';
+    h+=`<div style="width:100%;font-size:9px;font-weight:700;color:${color};letter-spacing:1px;text-transform:uppercase;margin-top:7px;margin-bottom:3px;">${sec}</div>`;
+    items.forEach(a=>{
+      const chk=selected.includes(a.id);
+      h+=`<label class="check-item ${chk?'checked':''}" onclick="toggleCk(this)">
+        <div class="dot"></div><span>${a.nome}</span><input type="checkbox" value="${a.id}" ${chk?'checked':''}>
+      </label>`;
+    });
+  }
+  c.innerHTML=h;
+}
+
+function toggleCk(label){
+  label.classList.toggle('checked');
+  label.querySelector('input').checked=!label.querySelector('input').checked;
+}
+
+function getChecked(cId){
+  return Array.from(document.querySelectorAll(`#${cId} input[type=checkbox]:checked`)).map(i=>parseInt(i.value));
+}
+
+async function addColab(){
+  const nome=document.getElementById('cn-nome').value.trim();
+  if(!nome){alert('Informe o nome');return;}
+  const escala=document.getElementById('cn-escala').value;
+  const tipo=document.getElementById('cn-tipo').value;
+  const skills=getChecked('cn-skills');
+  colaboradores.push({id:Date.now(),nome,escala,tipo,skills});
+  await saveAll();renderColabs();updateStats();
+  document.getElementById('cn-nome').value='';renderSkillCBs('cn-skills',[]);
+}
+
+async function deleteColab(id){
+  if(!confirm('Remover colaborador?'))return;
+  colaboradores=colaboradores.filter(c=>c.id!==id);
+  await saveAll();renderColabs();updateStats();
+}
+
+function editColab(id){
+  const c=colaboradores.find(x=>x.id===id);if(!c)return;
+  editingId=id;
+  document.getElementById('edit-nome').value=c.nome;
+  document.getElementById('edit-escala').value=c.escala;
+  document.getElementById('edit-tipo').value=c.tipo;
+  renderSkillCBs('edit-skills',c.skills||[]);
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+async function saveEdit(){
+  const c=colaboradores.find(x=>x.id===editingId);if(!c)return;
+  c.nome=document.getElementById('edit-nome').value.trim();
+  c.escala=document.getElementById('edit-escala').value;
+  c.tipo=document.getElementById('edit-tipo').value;
+  c.skills=getChecked('edit-skills');
+  await saveAll();renderColabs();updateStats();closeModal();
+}
+
+function closeModal(){document.getElementById('modal-edit').classList.remove('open');editingId=null;}
+
+function renderColabs(){
+  const search=(document.getElementById('csearch')?.value||'').toLowerCase();
+  const fe=document.getElementById('cfilter-esc')?.value||'';
+  const filtered=colaboradores.filter(c=>c.nome.toLowerCase().includes(search)&&(fe?c.escala===fe:true));
+  const tbody=document.getElementById('colab-tbody');
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Nenhum colaborador</td></tr>`;return;
+  }
+  tbody.innerHTML=filtered.map((c,i)=>{
+    const sn=(c.skills||[]).map(id=>{const a=areas.find(x=>x.id===id);return a?`<span class="skill-tag">${a.nome}</span>`:''}).join('');
+    return `<tr>
+      <td style="color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:10px;">${i+1}</td>
+      <td style="font-weight:600;">${c.nome}</td>
+      <td><span class="sbadge s${c.escala}">${c.escala}</span></td>
+      <td style="color:var(--text-muted);font-size:11px;">${c.tipo||'Fixo'}</td>
+      <td>${sn||'<span style="color:var(--text-muted);font-size:10px;font-style:italic;">Sem área</span>'}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-ghost" style="padding:3px 8px;font-size:10px;" onclick="editColab(${c.id})">✏️</button>
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:10px;" onclick="deleteColab(${c.id})">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats(){
+  document.getElementById('st-total').textContent=colaboradores.length;
+  ['A','B','C','D'].forEach(e=>{
+    document.getElementById(`st-${e.toLowerCase()}`).textContent=colaboradores.filter(c=>c.escala===e).length;
+  });
+}
+
+function exportColabs(){
+  const now = new Date();
+  const stamp = now.toLocaleDateString('pt-BR').replace(/\//g,'-') + '_' + now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}).replace(':','-');
+  const data = JSON.stringify({colaboradores, areas, curAssign, presenceData, exportedAt: now.toISOString()}, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = `ssp23_backup_${stamp}.json`;
+  a.click();
+  setSyncStatus('ok', `Backup salvo: ssp23_backup_${stamp}.json ✓`);
+}
+
+function importColabs(event){
+  const file=event.target.files[0];if(!file)return;
+  if(!confirm(`Restaurar backup "${file.name}"?\n\nIsso substituirá todos os dados atuais.`)){event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.colaboradores) colaboradores=data.colaboradores;
+      if(data.areas)         areas=data.areas;
+      if(data.curAssign)     curAssign=data.curAssign;
+      if(data.presenceData)  presenceData=data.presenceData;
+      await saveAll();
+      renderColabs();renderAreas();updateStats();renderSkillCBs('cn-skills',[]);
+      alert(`✅ Backup restaurado com sucesso!\n${colaboradores.length} colaboradores · ${areas.length} áreas`);
+    }catch{alert('❌ Arquivo inválido ou corrompido');}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+// ── CLOSE MODALS ──
+document.getElementById('modal-edit').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('modal-swap').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSwap();});
+
+// ── BOOTSTRAP ──
+init();
+</script>
+</body>
+</html>
